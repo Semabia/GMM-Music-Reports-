@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Music Department — Quarterly Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #B8973A; --gold-light: #F5EDD6; --gold-dark: #7A611E;
+    --ink: #1C1A16; --ink-mid: #4A4640; --ink-soft: #8C867C;
+    --cream: #FAF8F3; --cream-dark: #F0EDE4; --white: #FFFFFF;
+    --border: rgba(184,151,58,0.3); --border-soft: rgba(184,151,58,0.15);
+    --success: #2D6A4F; --error: #9B2226;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); }
+
+  .header { background: var(--ink); color: white; padding: 2rem 1.25rem 1.5rem; text-align: center; }
+  .header-ornament { font-family: 'Cormorant Garamond', serif; color: var(--gold); font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .header h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .header-sub { font-size: 0.75rem; color: rgba(255,255,255,0.45); letter-spacing: 0.06em; }
+
+  .prog-bar { background: var(--ink); padding: 0.75rem 1.25rem; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(184,151,58,0.2); display: flex; align-items: center; gap: 0.75rem; }
+  .prog-track { flex: 1; height: 3px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.4s; width: 0%; }
+  .prog-label { font-size: 0.7rem; color: rgba(255,255,255,0.4); white-space: nowrap; }
+
+  .shell { max-width: 680px; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+
+  .info-box { background: var(--gold-light); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1.25rem; font-size: 0.8rem; color: var(--gold-dark); line-height: 1.6; }
+
+  /* Section cards — always open on mobile */
+  .sc { background: var(--white); border: 1px solid var(--border-soft); border-radius: 12px; margin-bottom: 1.25rem; overflow: hidden; box-shadow: 0 2px 12px rgba(28,26,22,0.06); }
+  .sc-head { display: flex; align-items: center; gap: 0.85rem; padding: 1rem 1.25rem; background: var(--cream-dark); border-bottom: 1px solid var(--border-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; min-height: 56px; }
+  .sc-num { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; color: var(--gold); min-width: 1.75rem; line-height: 1; }
+  .sc-title { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600; color: var(--ink); flex: 1; }
+  .sc-chev { color: var(--ink-soft); font-size: 0.85rem; transition: transform 0.3s; flex-shrink: 0; }
+  .sc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cream-dark); border: 1.5px solid var(--border); flex-shrink: 0; transition: all 0.3s; }
+  .sc-dot.done { background: var(--success); border-color: var(--success); }
+  .sc-body { padding: 1.25rem; display: none; }
+  .sc.open .sc-body { display: block; }
+  .sc.open .sc-chev { transform: rotate(180deg); }
+
+  /* Fields */
+  .frow { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 0.9rem; }
+  @media (min-width: 520px) { .frow.two { flex-direction: row; } .frow.two .f { flex: 1; } .frow.three { flex-direction: row; } .frow.three .f { flex: 1; } }
+  .f { display: flex; flex-direction: column; gap: 0.3rem; }
+  label { font-size: 0.78rem; font-weight: 500; color: var(--ink-mid); }
+  label .req { color: var(--gold-dark); }
+
+  input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], select, textarea {
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; color: var(--ink);
+    background: var(--cream); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.7rem 0.9rem; width: 100%; outline: none;
+    -webkit-appearance: none; appearance: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); background: var(--white); box-shadow: 0 0 0 3px rgba(184,151,58,0.12); }
+  textarea { resize: vertical; min-height: 90px; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath fill='%238C867C' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; padding-right: 2.25rem; }
+
+  /* Mobile-friendly table alternative: card rows */
+  .tbl-head { display: grid; gap: 0; margin-top: 0.5rem; }
+  .tbl-row { display: grid; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-soft); align-items: center; }
+  .tbl-row:last-child { border-bottom: none; }
+  .tbl-label { font-size: 0.78rem; font-weight: 500; color: var(--ink-mid); margin-bottom: 0.2rem; }
+
+  /* Membership table */
+  .mem-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border-soft); align-items: center; }
+  .mem-row:last-child { border-bottom: none; }
+  .mem-cat { font-size: 0.8rem; color: var(--ink-mid); font-weight: 500; }
+  .mem-head { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; padding: 0.4rem 0; }
+  .mem-head span { font-size: 0.7rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; text-align: center; }
+  .mem-row input { text-align: center; padding: 0.5rem 0.3rem; font-size: 0.9rem; }
+  .mem-row.total { background: var(--gold-light); border-radius: 6px; margin-top: 0.25rem; padding: 0.6rem 0.4rem; }
+  .mem-cat-full { font-size: 0.8rem; color: var(--ink-mid); font-weight: 500; padding: 0.4rem 0; }
+
+  /* Activity / training card style */
+  .entry-card { background: var(--cream); border: 1px solid var(--border-soft); border-radius: 8px; padding: 0.9rem; margin-bottom: 0.75rem; }
+  .entry-card-num { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; color: var(--gold); font-weight: 600; margin-bottom: 0.5rem; }
+
+  /* Line list */
+  .line-list { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.5rem; }
+  .line-item { display: flex; align-items: center; gap: 0.6rem; }
+  .line-num { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--gold); font-weight: 600; min-width: 1.4rem; text-align: right; flex-shrink: 0; }
+
+  /* Welfare note */
+  .welfare-note { font-size: 0.79rem; color: var(--gold-dark); font-style: italic; margin-bottom: 1rem; padding: 0.65rem 0.9rem; border-left: 3px solid var(--gold); background: var(--gold-light); border-radius: 0 6px 6px 0; line-height: 1.6; }
+  .sub-title { font-weight: 500; font-size: 0.78rem; color: var(--ink-mid); letter-spacing: 0.06em; text-transform: uppercase; margin: 1.1rem 0 0.7rem; display: flex; align-items: center; gap: 0.6rem; }
+  .sub-title::after { content: ''; flex: 1; height: 1px; background: var(--border-soft); }
+
+  /* Add button */
+  .add-btn { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; font-size: 0.8rem; font-weight: 500; color: var(--gold-dark); background: none; border: 1px dashed var(--border); border-radius: 8px; padding: 0.55rem 1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: all 0.2s; }
+  .add-btn:active { background: var(--gold-light); }
+
+  /* Equipment rows */
+  .eq-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-soft); }
+  .eq-row:last-child { border-bottom: none; }
+  .eq-name { font-size: 0.82rem; font-weight: 500; color: var(--ink-mid); grid-column: 1 / -1; margin-bottom: 0.15rem; }
+  .eq-row select, .eq-row input { font-size: 0.85rem; padding: 0.5rem 0.65rem; }
+
+  /* Financial */
+  .fin-row { display: flex; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-soft); gap: 1rem; }
+  .fin-row:last-child { border-bottom: none; }
+  .fin-row.total { background: var(--gold-light); border-radius: 6px; padding: 0.75rem 0.6rem; margin-top: 0.25rem; }
+  .fin-lbl { font-size: 0.85rem; font-weight: 500; color: var(--ink-mid); flex: 1; }
+  .fin-row input { max-width: 160px; text-align: right; }
+
+  /* Submit zone */
+  .submit-zone { background: var(--white); border: 1px solid var(--border-soft); border-radius: 12px; padding: 1.5rem 1.25rem; margin-top: 1.25rem; text-align: center; }
+  .submit-zone h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .submit-zone p { font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 1.25rem; line-height: 1.6; }
+  .decl { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.82rem; color: var(--ink-mid); text-align: left; background: var(--cream-dark); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; line-height: 1.5; }
+  .decl input[type=checkbox] { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; accent-color: var(--gold); }
+  .btn-submit { font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500; color: white; background: var(--ink); border: none; border-radius: 10px; padding: 1rem 2.5rem; cursor: pointer; width: 100%; -webkit-tap-highlight-color: transparent; transition: background 0.2s; }
+  .btn-submit:active { background: var(--gold-dark); }
+  .btn-submit:disabled { opacity: 0.5; }
+
+  /* Toast */
+  #toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(120%); background: var(--ink); color: white; font-size: 0.85rem; padding: 0.75rem 1.25rem; border-radius: 8px; z-index: 9999; transition: transform 0.3s; max-width: 88vw; text-align: center; border: 1px solid rgba(184,151,58,0.3); }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Success */
+  #success-overlay { display: none; position: fixed; inset: 0; background: rgba(28,26,22,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 1rem; }
+  #success-overlay.show { display: flex; }
+  .success-card { background: white; border-radius: 16px; padding: 2.5rem 2rem; max-width: 400px; width: 100%; text-align: center; }
+  .success-icon { width: 60px; height: 60px; background: #D8F3DC; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; font-size: 1.6rem; }
+  .success-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .success-card p { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 1.5rem; }
+  .btn-reset { font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--ink); background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 1.5rem; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-ornament">National Music Department</div>
+  <h1>Quarterly Report</h1>
+  <div class="header-sub">Branch Music Directors · Reporting Form</div>
+</div>
+
+<div class="prog-bar">
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  <div class="prog-label" id="prog-label">0 of 13</div>
+</div>
+
+<div class="shell">
+
+  <div class="info-box">
+    <strong>Instructions:</strong> Complete all sections. Fields marked <strong>*</strong> are required. Tap any section heading to open or close it. Submit before Wednesday 12:00 PM.
+  </div>
+
+  <form id="main-form" novalidate>
+
+  <!-- 1. Branch Information -->
+  <div class="sc open" data-section="1">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-1"></div>
+      <span class="sc-num">1</span>
+      <span class="sc-title">Branch Information</span>
+      <span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="frow two">
+        <div class="f"><label>Branch Name <span class="req">*</span></label><input type="text" name="branch_name" required placeholder="e.g. Accra Central Branch"></div>
+        <div class="f"><label>District / Area <span class="req">*</span></label><input type="text" name="district" required placeholder="e.g. Greater Accra"></div>
+      </div>
+      <div class="frow two">
+        <div class="f"><label>Branch Pastor <span class="req">*</span></label><input type="text" name="pastor" required placeholder="Full name"></div>
+        <div class="f"><label>Branch Music Director <span class="req">*</span></label><input type="text" name="music_director" required placeholder="Full name"></div>
+      </div>
+      <div class="frow three">
+        <div class="f"><label>Contact Number <span class="req">*</span></label><input type="tel" name="contact" required placeholder="+233 ..."></div>
+        <div class="f"><label>Quarter <span class="req">*</span></label>
+          <select name="quarter" required>
+            <option value="">Select</option>
+            <option>Q1 (Jan–Mar)</option><option>Q2 (Apr–Jun)</option>
+            <option>Q3 (Jul–Sep)</option><option>Q4 (Oct–Dec)</option>
+          </select>
+        </div>
+        <div class="f"><label>Year <span class="req">*</span></label><input type="text" name="year" required placeholder="2026" maxlength="4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Membership -->
+  <div class="sc" data-section="2">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-2"></div>
+      <span class="sc-num">2</span><span class="sc-title">Membership Report</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="mem-head"><span>Male</span><span>Female</span><span>Total</span></div>
+      <div id="mem-rows">
+        <div style="padding:0.3rem 0 0.2rem;font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border-soft);">Choristers</div>
+        <div class="mem-row"><input type="number" min="0" name="choir_male" oninput="autoTotal('choir_male','choir_female','choir_total')"><input type="number" min="0" name="choir_female" oninput="autoTotal('choir_male','choir_female','choir_total')"><input type="number" min="0" name="choir_total" placeholder="auto"></div>
+        <div style="padding:0.3rem 0 0.2rem;font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border-soft);">Instrumentalists</div>
+        <div class="mem-row"><input type="number" min="0" name="inst_male" oninput="autoTotal('inst_male','inst_female','inst_total')"><input type="number" min="0" name="inst_female" oninput="autoTotal('inst_male','inst_female','inst_total')"><input type="number" min="0" name="inst_total" placeholder="auto"></div>
+        <div style="padding:0.3rem 0 0.2rem;font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border-soft);">Junior Choir</div>
+        <div class="mem-row"><input type="number" min="0" name="jnr_male" oninput="autoTotal('jnr_male','jnr_female','jnr_total')"><input type="number" min="0" name="jnr_female" oninput="autoTotal('jnr_male','jnr_female','jnr_total')"><input type="number" min="0" name="jnr_total" placeholder="auto"></div>
+        <div style="padding:0.3rem 0 0.2rem;font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border-soft);">New Members Added</div>
+        <div class="mem-row"><input type="number" min="0" name="new_male" oninput="autoTotal('new_male','new_female','new_total')"><input type="number" min="0" name="new_female" oninput="autoTotal('new_male','new_female','new_total')"><input type="number" min="0" name="new_total" placeholder="auto"></div>
+        <div style="padding:0.4rem 0 0.2rem;font-size:0.72rem;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Total Active Members</div>
+        <div class="mem-row total"><input type="number" min="0" name="total_male"><input type="number" min="0" name="total_female"><input type="number" min="0" name="total_members"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Attendance -->
+  <div class="sc" data-section="3">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-3"></div>
+      <span class="sc-num">3</span><span class="sc-title">Attendance Report</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div id="att-rows">
+        <div class="att-row-wrap" data-label="Weekly Rehearsals"></div>
+        <div class="att-row-wrap" data-label="Sunday Ministrations"></div>
+        <div class="att-row-wrap" data-label="Special Programmes"></div>
+        <div class="att-row-wrap" data-label="Prayer Meetings"></div>
+        <div class="att-row-wrap" data-label="Outreach / Events"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Activities -->
+  <div class="sc" data-section="4">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-4"></div>
+      <span class="sc-num">4</span><span class="sc-title">Activities Conducted</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div id="act-list">
+        <div class="entry-card"><div class="entry-card-num">Activity 1</div>
+          <div class="frow two"><div class="f"><label>Date</label><input type="date" name="act_date_1"></div><div class="f"><label>Activity Name</label><input type="text" name="act_name_1" placeholder="e.g. Easter Concert"></div></div>
+          <div class="frow two"><div class="f"><label>Venue</label><input type="text" name="act_venue_1"></div><div class="f"><label>Remarks</label><input type="text" name="act_remarks_1"></div></div>
+        </div>
+        <div class="entry-card"><div class="entry-card-num">Activity 2</div>
+          <div class="frow two"><div class="f"><label>Date</label><input type="date" name="act_date_2"></div><div class="f"><label>Activity Name</label><input type="text" name="act_name_2"></div></div>
+          <div class="frow two"><div class="f"><label>Venue</label><input type="text" name="act_venue_2"></div><div class="f"><label>Remarks</label><input type="text" name="act_remarks_2"></div></div>
+        </div>
+        <div class="entry-card"><div class="entry-card-num">Activity 3</div>
+          <div class="frow two"><div class="f"><label>Date</label><input type="date" name="act_date_3"></div><div class="f"><label>Activity Name</label><input type="text" name="act_name_3"></div></div>
+          <div class="frow two"><div class="f"><label>Venue</label><input type="text" name="act_venue_3"></div><div class="f"><label>Remarks</label><input type="text" name="act_remarks_3"></div></div>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addActivity()">+ Add activity</button>
+    </div>
+  </div>
+
+  <!-- 5. Training -->
+  <div class="sc" data-section="5">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-5"></div>
+      <span class="sc-num">5</span><span class="sc-title">Training & Development</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div id="tr-list">
+        <div class="entry-card"><div class="entry-card-num">Training 1</div>
+          <div class="frow two"><div class="f"><label>Topic</label><input type="text" name="tr_topic_1" placeholder="e.g. Vocal Training"></div><div class="f"><label>Date</label><input type="date" name="tr_date_1"></div></div>
+          <div class="frow two"><div class="f"><label>Facilitator</label><input type="text" name="tr_fac_1"></div><div class="f"><label>No. Attended</label><input type="number" min="0" name="tr_att_1"></div></div>
+        </div>
+        <div class="entry-card"><div class="entry-card-num">Training 2</div>
+          <div class="frow two"><div class="f"><label>Topic</label><input type="text" name="tr_topic_2"></div><div class="f"><label>Date</label><input type="date" name="tr_date_2"></div></div>
+          <div class="frow two"><div class="f"><label>Facilitator</label><input type="text" name="tr_fac_2"></div><div class="f"><label>No. Attended</label><input type="number" min="0" name="tr_att_2"></div></div>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addTraining()">+ Add training</button>
+    </div>
+  </div>
+
+  <!-- 6. Equipment -->
+  <div class="sc" data-section="6">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-6"></div>
+      <span class="sc-num">6</span><span class="sc-title">Instruments & Equipment</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div id="eq-list">
+        <div class="eq-row"><span class="eq-name">Keyboard</span><div class="f"><label>Qty</label><input type="number" min="0" name="eq_keyboard_qty"></div><div class="f"><label>Condition</label><select name="eq_keyboard_cond"><option value="">—</option><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Replace</option></select></div><div class="f" style="grid-column:1/-1"><label>Remarks</label><input type="text" name="eq_keyboard_rem"></div></div>
+        <div class="eq-row"><span class="eq-name">Drums</span><div class="f"><label>Qty</label><input type="number" min="0" name="eq_drums_qty"></div><div class="f"><label>Condition</label><select name="eq_drums_cond"><option value="">—</option><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Replace</option></select></div><div class="f" style="grid-column:1/-1"><label>Remarks</label><input type="text" name="eq_drums_rem"></div></div>
+        <div class="eq-row"><span class="eq-name">Microphones</span><div class="f"><label>Qty</label><input type="number" min="0" name="eq_mic_qty"></div><div class="f"><label>Condition</label><select name="eq_mic_cond"><option value="">—</option><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Replace</option></select></div><div class="f" style="grid-column:1/-1"><label>Remarks</label><input type="text" name="eq_mic_rem"></div></div>
+        <div class="eq-row"><span class="eq-name">Guitar</span><div class="f"><label>Qty</label><input type="number" min="0" name="eq_guitar_qty"></div><div class="f"><label>Condition</label><select name="eq_guitar_cond"><option value="">—</option><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Replace</option></select></div><div class="f" style="grid-column:1/-1"><label>Remarks</label><input type="text" name="eq_guitar_rem"></div></div>
+        <div class="eq-row"><span class="eq-name">Uniforms / Robes</span><div class="f"><label>Qty</label><input type="number" min="0" name="eq_robes_qty"></div><div class="f"><label>Condition</label><select name="eq_robes_cond"><option value="">—</option><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Replace</option></select></div><div class="f" style="grid-column:1/-1"><label>Remarks</label><input type="text" name="eq_robes_rem"></div></div>
+      </div>
+      <button type="button" class="add-btn" onclick="addEquip()">+ Add item</button>
+    </div>
+  </div>
+
+  <!-- 7. Challenges -->
+  <div class="sc" data-section="7">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-7"></div>
+      <span class="sc-num">7</span><span class="sc-title">Challenges Faced</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="line-list" id="ch-list">
+        <div class="line-item"><span class="line-num">1</span><input type="text" name="challenge_1" placeholder="Describe a challenge this quarter"></div>
+        <div class="line-item"><span class="line-num">2</span><input type="text" name="challenge_2"></div>
+        <div class="line-item"><span class="line-num">3</span><input type="text" name="challenge_3"></div>
+      </div>
+      <button type="button" class="add-btn" onclick="addLine('ch-list','challenge')">+ Add challenge</button>
+    </div>
+  </div>
+
+  <!-- 8. Achievements -->
+  <div class="sc" data-section="8">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-8"></div>
+      <span class="sc-num">8</span><span class="sc-title">Achievements & Testimonies</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="line-list" id="ach-list">
+        <div class="line-item"><span class="line-num">1</span><input type="text" name="achieve_1" placeholder="Share an achievement or testimony"></div>
+        <div class="line-item"><span class="line-num">2</span><input type="text" name="achieve_2"></div>
+        <div class="line-item"><span class="line-num">3</span><input type="text" name="achieve_3"></div>
+      </div>
+      <button type="button" class="add-btn" onclick="addLine('ach-list','achieve')">+ Add achievement</button>
+    </div>
+  </div>
+
+  <!-- 9. Financial -->
+  <div class="sc" data-section="9">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-9"></div>
+      <span class="sc-num">9</span><span class="sc-title">Financial Report</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="fin-row"><span class="fin-lbl">Income (GHS)</span><input type="number" min="0" step="0.01" name="fin_income" placeholder="0.00" oninput="calcBal()"></div>
+      <div class="fin-row"><span class="fin-lbl">Expenses (GHS)</span><input type="number" min="0" step="0.01" name="fin_expenses" placeholder="0.00" oninput="calcBal()"></div>
+      <div class="fin-row total"><span class="fin-lbl" style="font-weight:600">Balance (GHS)</span><input type="number" name="fin_balance" id="fin_balance" placeholder="auto" readonly style="font-weight:600;background:transparent;border-color:transparent"></div>
+    </div>
+  </div>
+
+  <!-- 10. Plans -->
+  <div class="sc" data-section="10">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-10"></div>
+      <span class="sc-num">10</span><span class="sc-title">Plans for Next Quarter</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div id="plan-list">
+        <div class="entry-card"><div class="entry-card-num">Plan 1</div>
+          <div class="frow"><div class="f"><label>Planned Activity</label><input type="text" name="plan_act_1" placeholder="e.g. Choir Workshop"></div></div>
+          <div class="frow two"><div class="f"><label>Target Date</label><input type="date" name="plan_date_1"></div><div class="f"><label>Person Responsible</label><input type="text" name="plan_person_1"></div></div>
+        </div>
+        <div class="entry-card"><div class="entry-card-num">Plan 2</div>
+          <div class="frow"><div class="f"><label>Planned Activity</label><input type="text" name="plan_act_2"></div></div>
+          <div class="frow two"><div class="f"><label>Target Date</label><input type="date" name="plan_date_2"></div><div class="f"><label>Person Responsible</label><input type="text" name="plan_person_2"></div></div>
+        </div>
+        <div class="entry-card"><div class="entry-card-num">Plan 3</div>
+          <div class="frow"><div class="f"><label>Planned Activity</label><input type="text" name="plan_act_3"></div></div>
+          <div class="frow two"><div class="f"><label>Target Date</label><input type="date" name="plan_date_3"></div><div class="f"><label>Person Responsible</label><input type="text" name="plan_person_3"></div></div>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addPlan()">+ Add plan</button>
+    </div>
+  </div>
+
+  <!-- 11. Welfare -->
+  <div class="sc" data-section="11">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-11"></div>
+      <span class="sc-num">11</span><span class="sc-title">Member Welfare & Pastoral Care</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="welfare-note">This section is confidential and will only be seen by the National Music Director. Please exercise pastoral discretion.</div>
+      <div class="sub-title">11a · Members Requiring Special Attention</div>
+      <div class="line-list" id="welf-list">
+        <div class="line-item"><span class="line-num">1</span><input type="text" name="welfare_1" placeholder="Name & nature of need (health, bereavement, hardship…)"></div>
+        <div class="line-item"><span class="line-num">2</span><input type="text" name="welfare_2"></div>
+        <div class="line-item"><span class="line-num">3</span><input type="text" name="welfare_3"></div>
+      </div>
+      <button type="button" class="add-btn" onclick="addLine('welf-list','welfare')">+ Add member</button>
+      <div class="sub-title">11b · Welfare Actions Taken</div>
+      <div class="line-list" id="wact-list">
+        <div class="line-item"><span class="line-num">1</span><input type="text" name="welfare_act_1" placeholder="e.g. Hospital visit, financial support…"></div>
+        <div class="line-item"><span class="line-num">2</span><input type="text" name="welfare_act_2"></div>
+      </div>
+      <button type="button" class="add-btn" onclick="addLine('wact-list','welfare_act')">+ Add action</button>
+      <div class="sub-title">11c · Absenteeism & Follow-Up</div>
+      <div class="frow two">
+        <div class="f"><label>Members followed up</label><input type="number" min="0" name="absent_followed_up" placeholder="Number"></div>
+        <div class="f"><label>Outcome / Remarks</label><input type="text" name="absent_outcome" placeholder="Brief summary"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Recommendations -->
+  <div class="sc" data-section="12">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-12"></div>
+      <span class="sc-num">12</span><span class="sc-title">Recommendations</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="f"><label>Recommendations to the National Music Department</label>
+        <textarea name="recommendations" placeholder="Share any recommendations, requests for support, or suggestions…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. Declaration -->
+  <div class="sc" data-section="13">
+    <div class="sc-head" onclick="toggle(this)">
+      <div class="sc-dot" id="dot-13"></div>
+      <span class="sc-num">13</span><span class="sc-title">Director's Declaration</span><span class="sc-chev">▼</span>
+    </div>
+    <div class="sc-body">
+      <div class="frow two">
+        <div class="f"><label>Full Name <span class="req">*</span></label><input type="text" name="sig_name" required placeholder="Branch Music Director's name"></div>
+        <div class="f"><label>Date Submitted <span class="req">*</span></label><input type="date" name="sig_date" required></div>
+      </div>
+      <div class="frow"><div class="f"><label>Email Address</label><input type="email" name="sig_email" placeholder="your@email.com"></div></div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-zone">
+    <h3>Ready to submit?</h3>
+    <p>Ensure all required fields are complete. Once submitted, the National Music Director will be notified.</p>
+    <div class="decl">
+      <input type="checkbox" id="declaration" name="declaration">
+      <label for="declaration">I certify that the information provided in this report is accurate and complete to the best of my knowledge, and I am authorised to submit on behalf of this branch.</label>
+    </div>
+    <button type="submit" class="btn-submit" id="submit-btn">Submit Quarterly Report</button>
+  </div>
+
+  </form>
+</div>
+
+<div id="success-overlay">
+  <div class="success-card">
+    <div class="success-icon">✓</div>
+    <h2>Report Submitted</h2>
+    <p>Your <strong id="s-quarter"></strong> report for <strong id="s-branch"></strong> has been received and will be reviewed by the National Music Director.</p>
+    <button class="btn-reset" onclick="resetForm()">Submit another report</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3ThFxkfDRCeqlwYGjekWOm5IaK4D9Blj4LUqyWg0UzRUfKStl1uF_vwjl_hLGttUi/exec";
+
+// Build attendance rows dynamically
+const attKeys = [
+  ['att_rehearsal_held','att_rehearsal_avg'],
+  ['att_sunday_held','att_sunday_avg'],
+  ['att_special_held','att_special_avg'],
+  ['att_prayer_held','att_prayer_avg'],
+  ['att_outreach_held','att_outreach_avg']
+];
+document.querySelectorAll('.att-row-wrap').forEach((el, i) => {
+  const lbl = el.dataset.label;
+  el.innerHTML = `<div style="padding:0.3rem 0 0.2rem;font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border-soft);">${lbl}</div>
+  <div class="frow two" style="margin-top:0.4rem">
+    <div class="f"><label>Times Held</label><input type="number" min="0" name="${attKeys[i][0]}"></div>
+    <div class="f"><label>Avg. Attendance</label><input type="number" min="0" name="${attKeys[i][1]}"></div>
+  </div>`;
+});
+
+// Toggle section
+function toggle(head) {
+  head.closest('.sc').classList.toggle('open');
+}
+
+// Auto total
+function autoTotal(m, f, t) {
+  const form = document.getElementById('main-form');
+  const mv = parseInt(form.elements[m]?.value)||0;
+  const fv = parseInt(form.elements[f]?.value)||0;
+  const el = form.elements[t];
+  if (el) el.value = mv + fv || '';
+}
+
+// Balance
+function calcBal() {
+  const form = document.getElementById('main-form');
+  const i = parseFloat(form.elements['fin_income']?.value)||0;
+  const e = parseFloat(form.elements['fin_expenses']?.value)||0;
+  document.getElementById('fin_balance').value = (i-e).toFixed(2);
+}
+
+// Add activity
+let actN = 3;
+function addActivity() {
+  actN++;
+  const d = document.createElement('div');
+  d.className = 'entry-card';
+  d.innerHTML = `<div class="entry-card-num">Activity ${actN}</div>
+    <div class="frow two"><div class="f"><label>Date</label><input type="date" name="act_date_${actN}"></div><div class="f"><label>Activity Name</label><input type="text" name="act_name_${actN}"></div></div>
+    <div class="frow two"><div class="f"><label>Venue</label><input type="text" name="act_venue_${actN}"></div><div class="f"><label>Remarks</label><input type="text" name="act_remarks_${actN}"></div></div>`;
+  document.getElementById('act-list').appendChild(d);
+  updateProgress();
+}
+
+// Add training
+let trN = 2;
+function addTraining() {
+  trN++;
+  const d = document.createElement('div');
+  d.className = 'entry-card';
+  d.innerHTML = `<div class="entry-card-num">Training ${trN}</div>
+    <div class="frow two"><div class="f"><label>Topic</label><input type="text" name="tr_topic_${trN}"></div><div class="f"><label>Date</label><input type="date" name="tr_date_${trN}"></div></div>
+    <div class="frow two"><div class="f"><label>Facilitator</label><input type="text" name="tr_fac_${trN}"></div><div class="f"><label>No. Attended</label><input type="number" min="0" name="tr_att_${trN}"></div></div>`;
+  document.getElementById('tr-list').appendChild(d);
+  updateProgress();
+}
+
+// Add equipment
+let eqN = 5;
+function addEquip() {
+  eqN++;
+  const d = document.createElement('div');
+  d.className = 'eq-row';
+  d.innerHTML = `<span class="eq-name" style="grid-column:1/-1"><input type="text" name="eq_custom_${eqN}_name" placeholder="Item name" style="font-size:0.85rem"></span>
+    <div class="f"><label>Qty</label><input type="number" min="0" name="eq_custom_${eqN}_qty"></div>
+    <div class="f"><label>Condition</label><select name="eq_custom_${eqN}_cond"><option value="">—</option><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Replace</option></select></div>
+    <div class="f" style="grid-column:1/-1"><label>Remarks</label><input type="text" name="eq_custom_${eqN}_rem"></div>`;
+  document.getElementById('eq-list').appendChild(d);
+}
+
+// Add plan
+let planN = 3;
+function addPlan() {
+  planN++;
+  const d = document.createElement('div');
+  d.className = 'entry-card';
+  d.innerHTML = `<div class="entry-card-num">Plan ${planN}</div>
+    <div class="frow"><div class="f"><label>Planned Activity</label><input type="text" name="plan_act_${planN}"></div></div>
+    <div class="frow two"><div class="f"><label>Target Date</label><input type="date" name="plan_date_${planN}"></div><div class="f"><label>Person Responsible</label><input type="text" name="plan_person_${planN}"></div></div>`;
+  document.getElementById('plan-list').appendChild(d);
+  updateProgress();
+}
+
+// Add line
+const lineC = {};
+function addLine(listId, base) {
+  const list = document.getElementById(listId);
+  lineC[listId] = (lineC[listId] || list.querySelectorAll('.line-item').length) + 1;
+  const n = lineC[listId];
+  const d = document.createElement('div');
+  d.className = 'line-item';
+  d.innerHTML = `<span class="line-num">${n}</span><input type="text" name="${base}_${n}">`;
+  list.appendChild(d);
+  updateProgress();
+}
+
+// Progress
+function updateProgress() {
+  let done = 0;
+  for (let i = 1; i <= 13; i++) {
+    const card = document.querySelector(`[data-section="${i}"]`);
+    if (!card) continue;
+    const inputs = card.querySelectorAll('input:not([type=checkbox]), select, textarea');
+    const filled = Array.from(inputs).some(el => el.value && el.value.trim() !== '');
+    const dot = document.getElementById(`dot-${i}`);
+    if (filled) { done++; dot.classList.add('done'); }
+    else { dot.classList.remove('done'); }
+  }
+  document.getElementById('prog-fill').style.width = `${(done/13)*100}%`;
+  document.getElementById('prog-label').textContent = `${done} of 13`;
+}
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Reset
+function resetForm() {
+  document.getElementById('main-form').reset();
+  document.getElementById('success-overlay').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress();
+}
+
+// Submit
+document.getElementById('main-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const form = this;
+
+  if (!form.elements['declaration'].checked) {
+    showToast('Please tick the declaration before submitting.');
+    document.querySelector('.decl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const required = form.querySelectorAll('[required]');
+  let missing = [];
+  required.forEach(el => {
+    if (!el.value.trim()) { el.style.borderColor = 'var(--error)'; missing.push(el); }
+    else { el.style.borderColor = ''; }
+  });
+  if (missing.length) {
+    showToast(`${missing.length} required field(s) still empty.`);
+    missing[0].closest('.sc').classList.add('open');
+    missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const data = {};
+  new FormData(form).forEach((v, k) => { data[k] = v; });
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    mode: 'no-cors'
+  })
+  .then(() => {
+    document.getElementById('s-branch').textContent = data.branch_name || 'your branch';
+    document.getElementById('s-quarter').textContent = data.quarter || '';
+    document.getElementById('success-overlay').classList.add('show');
+    btn.disabled = false; btn.textContent = 'Submit Quarterly Report';
+  })
+  .catch(() => {
+    showToast('Network error. Please check your connection and try again.');
+    btn.disabled = false; btn.textContent = 'Submit Quarterly Report';
+  });
+});
+
+document.getElementById('main-form').addEventListener('input', updateProgress);
+
+// Set today's date
+const sigDate = document.querySelector('[name=sig_date]');
+if (sigDate) sigDate.value = new Date().toISOString().split('T')[0];
+
+updateProgress();
+</script>
+</body>
+</html>
